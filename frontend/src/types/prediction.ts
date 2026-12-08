@@ -5,7 +5,7 @@ import type {
   RiskMetrics,
 } from "./stock";
 
-export type SupportedPredictionSymbol = "GOLD" | "EURUSD" | "BTC";
+export type SupportedPredictionSymbol = "GOLD" | "SILVER" | "EURUSD" | "BTC";
 export type PredictionSignal = "BUY" | "SELL" | "HOLD";
 export type PredictionRiskLevel = "Low" | "Medium" | "High";
 

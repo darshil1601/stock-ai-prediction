@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
@@ -8,7 +9,7 @@ BTC_4H_CUTOVER_DATE = date(2026, 4, 26)
 
 
 # ── Market Holiday Calendar (NYSE/COMEX/Forex) 2025-2027 ─────────────────────
-# XAU/USD and EUR/USD follow these closures. BTC trades 24/7 (no holidays).
+# XAU/USD, XAG/USD and EUR/USD follow these closures. BTC trades 24/7 (no holidays).
 MARKET_HOLIDAYS: frozenset[date] = frozenset([
     # 2025
     date(2025, 1, 1),   # New Year's Day
@@ -119,6 +120,29 @@ ASSET_PROFILES: dict[str, AssetProfile] = {
         market_close_minute_utc=0,
         candle_confirmation_buffer_minutes=30,
     ),
+    "XAG/USD": AssetProfile(
+        symbol="XAG/USD",
+        asset_class="commodity",
+        trades_weekends=False,
+        # Silver follows the gold profile with wider limits: its daily moves are
+        # roughly 1.5-2x gold's. These values are a starting point, not tuned on
+        # live results yet.
+        min_signal_return=0.0012,
+        signal_volatility_fraction=0.08,
+        model_weight=0.88,
+        short_window=5,
+        medium_window=20,
+        volatility_cap_multiplier=1.40,
+        min_return_cap=0.0015,
+        max_return_cap=0.0400,
+        confidence_band_multiplier=1.20,
+        history_interval="1day",
+        prediction_label="Predicted Next Close",
+        target_step=timedelta(days=1),
+        market_close_hour_utc=21,
+        market_close_minute_utc=0,
+        candle_confirmation_buffer_minutes=30,
+    ),
     "EUR/USD": AssetProfile(
         symbol="EUR/USD",
         asset_class="forex",
@@ -157,6 +181,28 @@ ASSET_PROFILES: dict[str, AssetProfile] = {
         target_step=timedelta(hours=4),  # Changed from 1h → 4h
     ),
 }
+
+
+def xag_enabled() -> bool:
+    """
+    XAG/USD is off unless ENABLE_XAG=1. Twelve Data serves XAG/USD only from its
+    Grow plan upward; on the free plan every request returns 404, which would fail
+    training and make each restart retrain everything for a model that can never
+    be built.
+    """
+    return os.environ.get("ENABLE_XAG", "").strip().lower() in ("1", "true", "yes")
+
+
+def active_symbols() -> tuple[str, ...]:
+    """Symbols that are trained and predicted, in training order."""
+    if xag_enabled():
+        return ("XAU/USD", "XAG/USD", "EUR/USD", "BTC/USD")
+    return ("XAU/USD", "EUR/USD", "BTC/USD")
+
+
+def daily_symbols() -> tuple[str, ...]:
+    """Active symbols predicted once a day (daily candles)."""
+    return tuple(s for s in active_symbols() if ASSET_PROFILES[s].history_interval == "1day")
 
 
 def get_asset_profile(symbol: str) -> AssetProfile:

@@ -14,7 +14,7 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-NEWS_QUERY = "bitcoin OR gold OR eurusd OR war OR inflation OR tariff"
+NEWS_QUERY = "bitcoin OR gold OR silver OR eurusd OR war OR inflation OR tariff"
 
 GDELT_DOC_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 

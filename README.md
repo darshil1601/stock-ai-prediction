@@ -7,7 +7,7 @@ AI-powered price prediction for Gold (XAU/USD), EUR/USD and Bitcoin, using LSTM 
 | Part | Where it runs |
 |---|---|
 | Frontend (React + Vite) | Vercel |
-| Backend (FastAPI, TensorFlow, FinBERT, scheduler) | AWS ECS on EC2 (`Ai-pred` cluster, Sydney `ap-southeast-2`) |
+| Backend (FastAPI, TensorFlow, FinBERT, scheduler) | AWS ECS on EC2 (`Ai-pred` cluster, Mumbai `ap-south-1`) |
 | Container image | Amazon ECR (`stock-ai-backend`) |
 | Database / cache | Supabase / Upstash Redis |
 | Model training | Inside the backend container on AWS; models are stored on the EC2 host at `/opt/stockai/models` |

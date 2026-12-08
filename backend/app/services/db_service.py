@@ -15,6 +15,7 @@ def symbol_to_summary_key(trading_symbol: str) -> str:
     """Map Twelve Data symbol to sentiment_summary.symbol (view)."""
     m = {
         "XAU/USD": "GOLD",
+        "XAG/USD": "SILVER",
         "BTC/USD": "BTC",
         "EUR/USD": "EURUSD",
     }
@@ -23,7 +24,8 @@ def symbol_to_summary_key(trading_symbol: str) -> str:
 
 def summary_key_to_trading(summary_key: str) -> str | None:
     u = summary_key.strip().upper()
-    inv = {"GOLD": "XAU/USD", "BTC": "BTC/USD", "EURUSD": "EUR/USD", "XAU": "XAU/USD"}
+    inv = {"GOLD": "XAU/USD", "BTC": "BTC/USD", "EURUSD": "EUR/USD", "XAU": "XAU/USD",
+           "SILVER": "XAG/USD", "XAG": "XAG/USD"}
     return inv.get(u)
 
 
@@ -67,7 +69,7 @@ def _aggregate_from_news_table(symbol_key: str, limit_rows: int = 300) -> dict[s
 
 def get_sentiment_summary(symbol_key: str) -> dict[str, Any] | None:
     """
-    symbol_key: GOLD | BTC | EURUSD (as stored in news_sentiment / view).
+    symbol_key: GOLD | SILVER | BTC | EURUSD (as stored in news_sentiment / view).
     Prefer DB view; if no row, aggregate from news_sentiment (view broken or not populated).
     """
     key = symbol_key.upper()

@@ -38,6 +38,7 @@ export function getFormattedSymbol(symbol: string): string {
 
   // 2. Explicit mappings for common assets
   if (sym === "GOLD" || sym === "XAUUSD") return "OANDA:XAUUSD";
+  if (sym === "SILVER" || sym === "XAGUSD") return "OANDA:XAGUSD";
   if (sym === "EURUSD") return "OANDA:EURUSD";
   if (sym === "BTC" || sym === "BTCUSD" || sym === "BTCUSDT") return "COINBASE:BTCUSD";
 

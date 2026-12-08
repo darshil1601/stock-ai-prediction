@@ -18,13 +18,15 @@ def _slug_to_key(symbol: str) -> str:
     s = symbol.strip().lower()
     if s in ("gold", "xauusd", "xau"):
         return "GOLD"
+    if s in ("silver", "xagusd", "xag"):
+        return "SILVER"
     if s in ("btc", "bitcoin", "btcusd"):
         return "BTC"
     if s in ("eurusd", "euro", "eur"):
         return "EURUSD"
     raise HTTPException(
         status_code=400,
-        detail="Invalid symbol. Use gold, btc, or eurusd.",
+        detail="Invalid symbol. Use gold, silver, btc, or eurusd.",
     )
 
 

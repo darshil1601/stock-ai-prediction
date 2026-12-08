@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: ap-southeast-2
+  AWS_REGION: ap-south-1
   ECR_REPOSITORY: stock-ai-backend
   ECS_CLUSTER: Ai-pred
   ECS_SERVICE: ai-pred-service

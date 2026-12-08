@@ -83,13 +83,20 @@ export default function MarketOverviewCards() {
           Real-time TV Data
         </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <SingleQuoteCard 
           symbol="OANDA:XAUUSD" 
           title="GOLD" 
           navPath="/stock/GOLD" 
           glowColor="rgba(251,191,36,0.13)" 
           borderColor="rgba(245,158,11,0.16)" 
+        />
+        <SingleQuoteCard 
+          symbol="OANDA:XAGUSD" 
+          title="SILVER" 
+          navPath="/stock/SILVER" 
+          glowColor="rgba(203,213,225,0.13)" 
+          borderColor="rgba(148,163,184,0.16)" 
         />
         <SingleQuoteCard 
           symbol="OANDA:EURUSD" 

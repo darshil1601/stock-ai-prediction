@@ -92,8 +92,9 @@ def run_cache_clear_job():
     """
     try:
         from app import cache as redis_cache
-        for sym in ["xauusd", "eurusd", "btcusd"]:
-            key = f"predict:{sym}"
+        from app.services.asset_profile import active_symbols
+        for sym in active_symbols():
+            key = f"predict:{sym.replace('/', '').lower()}"
             redis_cache._redis.delete(key)
         logger.info("[Scheduler] Prediction cache cleared for new trading day.")
     except Exception as e:
@@ -102,11 +103,12 @@ def run_cache_clear_job():
 
 def run_daily_predictions():
     """
-    Auto-run LSTM predictions for daily assets (Gold, EUR/USD).
+    Auto-run LSTM predictions for daily assets (Gold, EUR/USD, and Silver when enabled).
     Runs at 01:30 UTC.
     """
+    from app.services.asset_profile import daily_symbols
     from app.services.prediction_service import run_prediction
-    SYMBOLS = ["XAU/USD", "EUR/USD"]
+    SYMBOLS = list(daily_symbols())
 
     logger.info("[Scheduler] Daily prediction refresh START (Macro/Forex)")
     if not wait_for_training(timeout=600):
@@ -166,7 +168,7 @@ def run_news_ingestion_job():
 
 def run_full_retrain_job():
     """
-    Executes a full LSTM retrain for all 3 symbols.
+    Executes a full LSTM retrain for all active symbols.
     Triggered weekly or by emergency market events.
     """
     if os.environ.get("ENABLE_AUTO_RETRAIN", "").lower() not in ("1", "true", "yes"):
@@ -182,6 +184,30 @@ def run_full_retrain_job():
         logger.error(f"[Scheduler] Weekly retrain failed: {e}", exc_info=True)
 
 
+def run_startup_retrain_if_models_missing():
+    """
+    At startup, train only when a model file is missing (for example a new host).
+    Routine retraining belongs to the weekly job and to news events; training on
+    every restart made each deploy retrain all 3 symbols.
+    """
+    if not auto_retrain_enabled():
+        return
+    try:
+        from app.services.asset_profile import active_symbols
+        from app.services.model_loader import is_model_ready
+        from app.services.training.retrain_service import retrain_model
+
+        missing = [s for s in active_symbols() if not is_model_ready(s)]
+        if not missing:
+            logger.info("[Scheduler] Startup retrain skipped — all models are present")
+            return
+        logger.info("[Scheduler] Startup retrain START — missing models: %s", missing)
+        retrain_model(async_start=False, ignore_cooldown=True)
+        logger.info("[Scheduler] Startup retrain END")
+    except Exception as e:
+        logger.error(f"[Scheduler] Startup retrain failed: {e}", exc_info=True)
+
+
 def run_startup_jobs():
     """
     Startup maintenance is serialized so reconciliation, retraining,
@@ -191,7 +217,7 @@ def run_startup_jobs():
     started = time.monotonic()
     try:
         run_reconcile_job()
-        run_full_retrain_job()
+        run_startup_retrain_if_models_missing()
         run_daily_predictions()
         run_news_ingestion_job()
     finally:

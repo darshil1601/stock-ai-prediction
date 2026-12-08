@@ -18,6 +18,40 @@ _full_retrain_queued = False
 _last_full_retrain_started = 0.0  # time.monotonic(); 0 = never
 
 
+# The in-memory timestamp above is lost on every restart, so the first check
+# after a start reads the real last-training time from model_info instead.
+_cooldown_seeded_from_db = False
+
+
+def _persisted_full_retrain_age_seconds() -> float | None:
+    """
+    Seconds since the last full retrain, read from model_info: the age of the
+    least recently trained symbol. Symbols with no record are ignored (a missing
+    model file is handled at startup instead), so one symbol that never logs
+    cannot switch the cooldown off. Returns None when nothing is known (no
+    records at all, or the DB failed), in which case the cooldown does not apply.
+    """
+    try:
+        import pandas as pd
+        from app.database import get_latest_model_info
+
+        now = pd.Timestamp.now(tz="UTC")
+        oldest_age: float | None = None
+        from app.services.asset_profile import active_symbols
+
+        for symbol in active_symbols():
+            info = get_latest_model_info(symbol)
+            trained_at = (info or {}).get("last_trained_at")
+            if not trained_at:
+                continue
+            age = (now - pd.to_datetime(trained_at, utc=True)).total_seconds()
+            oldest_age = age if oldest_age is None else max(oldest_age, age)
+        return oldest_age
+    except Exception as exc:
+        logger.warning("[retrain_model] Could not read last training time: %s", exc)
+        return None
+
+
 def _full_retrain_cooldown_seconds() -> float:
     try:
         hours = float(os.environ.get("RETRAIN_COOLDOWN_HOURS", "12"))
@@ -87,9 +121,10 @@ def check_and_trigger_event_retrain() -> None:
             logger.error("[EventHandler] Event retrain failed for %s: %s", symbol, exc)
 
 
-def retrain_model(async_start: bool = True) -> None:
+def retrain_model(async_start: bool = True, ignore_cooldown: bool = False) -> None:
     """
     Event-driven full retrain. Training is serialized and blocks prediction refreshes.
+    ignore_cooldown is for the case where a model file is missing and must be built.
     """
     if not auto_retrain_enabled():
         logger.info("[retrain_model] Skipped - set ENABLE_AUTO_RETRAIN=1")
@@ -99,19 +134,28 @@ def retrain_model(async_start: bool = True) -> None:
         logger.info("[retrain_model] Skipped - set RETRAIN_ON_EVENTS=1")
         return
 
-    global _full_retrain_queued, _last_full_retrain_started
+    global _full_retrain_queued, _last_full_retrain_started, _cooldown_seeded_from_db
     with _full_retrain_lock:
         if _full_retrain_queued or _training_active.is_set():
             logger.info("[retrain_model] Skipped - a retrain is already queued or running")
             return
         cooldown = _full_retrain_cooldown_seconds()
-        elapsed = time.monotonic() - _last_full_retrain_started
-        if _last_full_retrain_started and elapsed < cooldown:
-            logger.info(
-                "[retrain_model] Skipped - cooldown active (%.1fh left)",
-                (cooldown - elapsed) / 3600.0,
-            )
-            return
+        if not ignore_cooldown:
+            if not _last_full_retrain_started and not _cooldown_seeded_from_db:
+                # Fresh process: recover the last training time so a restart
+                # or deploy does not count as "never trained".
+                _cooldown_seeded_from_db = True
+                age = _persisted_full_retrain_age_seconds()
+                if age is not None and age < cooldown:
+                    # max() keeps the value truthy even right after boot.
+                    _last_full_retrain_started = max(time.monotonic() - age, 1e-9)
+            elapsed = time.monotonic() - _last_full_retrain_started
+            if _last_full_retrain_started and elapsed < cooldown:
+                logger.info(
+                    "[retrain_model] Skipped - cooldown active (%.1fh left)",
+                    (cooldown - elapsed) / 3600.0,
+                )
+                return
         _full_retrain_queued = True
         _last_full_retrain_started = time.monotonic()
 

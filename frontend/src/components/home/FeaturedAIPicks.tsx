@@ -60,6 +60,8 @@ function toPickModel(assetName: string, payload: PredictionApiPayload): PickCard
       ? "BTC"
       : payload.symbol.replace("/", "").toUpperCase().includes("EUR")
       ? "EURUSD"
+      : payload.symbol.replace("/", "").toUpperCase().includes("XAG")
+      ? "SILVER"
       : "GOLD",
     name: assetName,
     signal,
@@ -152,6 +154,7 @@ const TVLivePriceRow = memo(function TVLivePriceRow({ symbol }: { symbol: string
     let tvSymbol = symbol.toUpperCase();
     if (tvSymbol.includes("BTC")) tvSymbol = "COINBASE:BTCUSD";
     else if (tvSymbol.includes("GOLD") || tvSymbol.includes("XAU")) tvSymbol = "OANDA:XAUUSD";
+    else if (tvSymbol.includes("SILVER") || tvSymbol.includes("XAG")) tvSymbol = "OANDA:XAGUSD";
     else if (tvSymbol.includes("EUR")) tvSymbol = "OANDA:EURUSD";
 
     const script = document.createElement("script");
@@ -281,7 +284,7 @@ export default function FeaturedAIPicks() {
           <p className="text-xs text-slate-500 mt-1 font-medium">{subtitle}</p>
         </div>
         <span className="text-[10px] text-slate-600 font-bold uppercase tracking-widest hidden sm:block">
-          BTC | Gold | EURUSD
+          BTC | Gold | Silver | EURUSD
         </span>
       </div>
 

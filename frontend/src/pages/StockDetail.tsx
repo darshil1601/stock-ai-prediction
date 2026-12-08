@@ -121,7 +121,7 @@ export default function StockDetail() {
             Prediction Not Available
           </h3>
           <p className="text-xs sm:text-sm text-amber-100/90 mt-2">
-            This symbol is unsupported for AI prediction. Supported symbols are BTC, Gold (XAU/USD), and EUR/USD.
+            This symbol is unsupported for AI prediction. Supported symbols are BTC, Gold (XAU/USD), Silver (XAG/USD), and EUR/USD.
           </p>
         </div>
       )}
@@ -131,7 +131,7 @@ export default function StockDetail() {
           <EntryExitCard
             zones={activeEntryExit}
             currency={
-              sym === "GOLD" || sym === "XAUUSD" || sym === "EURUSD" || sym.includes("BTC")
+              sym === "GOLD" || sym === "XAUUSD" || sym === "SILVER" || sym === "XAGUSD" || sym === "EURUSD" || sym.includes("BTC")
                 ? "USD"
                 : "INR"
             }

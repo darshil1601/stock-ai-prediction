@@ -13,6 +13,8 @@ function payloadToTableItem(payload: PredictionApiPayload): PredictionTableItem 
     ? "BTC"
     : slug.includes("EUR")
     ? "EURUSD"
+    : slug.includes("XAG") || slug.includes("SILVER")
+    ? "SILVER"
     : "GOLD";
   const asset =
     SUPPORTED_PREDICTION_ASSETS.find((item) => item.symbol === mappedSymbol) ??
@@ -87,7 +89,7 @@ export default function Prediction() {
             AI Prediction Dashboard
           </h1>
           <p className="text-[11px] sm:text-xs text-slate-500 mt-1.5">
-            Backend predictions for BTC, Gold, and EUR/USD only.
+            Backend predictions for BTC, Gold, Silver, and EUR/USD only.
           </p>
         </div>
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600/10 border border-indigo-500/20 self-start sm:self-auto">
@@ -130,7 +132,7 @@ export default function Prediction() {
             Prediction Feed Error
           </h2>
           <p className="text-xs sm:text-sm text-rose-100 mt-2">
-            Unable to fetch backend predictions for BTC, Gold, and EUR/USD. {error}
+            Unable to fetch backend predictions for BTC, Gold, Silver, and EUR/USD. {error}
           </p>
         </div>
       )}

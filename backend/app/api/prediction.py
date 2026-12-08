@@ -37,6 +37,9 @@ def _resolve_symbol(symbol: str) -> str | None:
     s = symbol.lower()
     if s in ("gold", "xauusd", "xau"):
         return "XAU/USD"
+    if s in ("silver", "xagusd", "xag"):
+        from app.services.asset_profile import xag_enabled
+        return "XAG/USD" if xag_enabled() else None
     if s in ("eurusd", "euro", "eur"):
         return "EUR/USD"
     if s in ("btc", "bitcoin", "btcusd", "btcusdt", "xbt"):
@@ -46,10 +49,10 @@ def _resolve_symbol(symbol: str) -> str | None:
 
 @router.get("/{symbol}/predict")
 def predict_symbol(symbol: str):
-    """Returns LSTM prediction for XAU/USD, EUR/USD, or BTC/USD."""
+    """Returns LSTM prediction for XAU/USD, XAG/USD, EUR/USD, or BTC/USD."""
     sym = _resolve_symbol(symbol)
     if not sym:
-        raise HTTPException(status_code=400, detail="Invalid symbol. Use 'gold', 'eurusd', or 'btc'.")
+        raise HTTPException(status_code=400, detail="Invalid symbol. Use 'gold', 'silver', 'eurusd', or 'btc'.")
     
     try:
         return run_prediction(sym)
@@ -112,7 +115,7 @@ def refresh_prediction(symbol: str):
     """Force-clears cached prediction and re-runs LSTM. Use this to fix stale date predictions."""
     sym = _resolve_symbol(symbol)
     if not sym:
-        raise HTTPException(status_code=400, detail="Invalid symbol. Use 'gold', 'eurusd', or 'btc'.")
+        raise HTTPException(status_code=400, detail="Invalid symbol. Use 'gold', 'silver', 'eurusd', or 'btc'.")
     
     try:
         # Clear the prediction cache

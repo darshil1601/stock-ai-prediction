@@ -7,7 +7,9 @@ load_dotenv()
 from app.database import get_supabase
 from app.services.asset_profile import format_prediction_target, parse_candle_timestamp, resolve_history_interval
 
-SYMBOLS = ["XAU/USD", "EUR/USD", "BTC/USD"]
+from app.services.asset_profile import active_symbols
+
+SYMBOLS = list(active_symbols())
 
 def run_analysis():
     supabase = get_supabase()

@@ -67,6 +67,11 @@ function getAccuracyThresholds(symbol: string) {
   if (isGold) {
     return { perfect: 0.5, success: 1.5, trace: 2.5 };
   }
+  // Silver moves roughly 1.5-2x gold in a day, so it gets wider bands.
+  const isSilver = symbol.toUpperCase().includes("XAG") || symbol.toUpperCase().includes("SILVER");
+  if (isSilver) {
+    return { perfect: 0.8, success: 2.5, trace: 4.0 };
+  }
   const isCrypto = symbol.toUpperCase().includes("BTC");
   if (isCrypto) {
     return { perfect: 0.5, success: 2.0, trace: 3.5 };

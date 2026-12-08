@@ -103,7 +103,7 @@ export default function AIPredictionChart({ symbol = "gold", onApiData }: Props)
           Prediction Not Available
         </h3>
         <p className="text-xs sm:text-sm text-amber-100/90 mt-2">
-          AI prediction is supported only for BTC, Gold (XAU/USD), and EUR/USD.
+          AI prediction is supported only for BTC, Gold (XAU/USD), Silver (XAG/USD), and EUR/USD.
         </p>
       </div>
     );

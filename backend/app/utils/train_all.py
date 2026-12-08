@@ -2,9 +2,10 @@
 train_all.py — Orchestrates LSTM V2 training for all supported symbols.
 """
 import sys
+from app.services.asset_profile import active_symbols
 from app.services.training.lstm_trainer import train
 
-SYMBOLS = ["XAU/USD", "EUR/USD", "BTC/USD"]
+SYMBOLS = list(active_symbols())
 
 def train_all_symbols():
     """
